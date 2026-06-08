@@ -4728,7 +4728,7 @@
  *	and realpath to get a full path for the executable, and hence convert
  *	$^X to an absolute path.
  */
-#define USE_NSGETEXECUTABLEPATH	/**/
+/*#define USE_NSGETEXECUTABLEPATH	/ **/
 
 /* USE_PERLIO:
  *	This symbol, if defined, indicates that the PerlIO abstraction should
