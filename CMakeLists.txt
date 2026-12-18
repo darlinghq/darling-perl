@@ -19,7 +19,27 @@ add_compile_definitions(
 include(darling_bundle)
 include(versioner)
 
-versioner(perl "5.18;5.28" "5.18")
+# 5.34 is Apple's current release (perl-175); 5.18 and 5.28 are the trees Apple
+# has since deleted but which this repository keeps, so 5.34 is added alongside
+# them instead of replacing them.
+#
+# The vendored 5.34/perl tree comes from 5.34/extract.sh (Apple's tarball plus
+# the fix/ series), which is only half of what the 5.18/5.28 trees contain: they
+# are the output of a Darling build (see the "Darling build of perl-131" commit)
+# and additionally carry config.h/config.sh/Makefile/cflags/perlmain.c, the
+# ExtUtils::ParseXS and ExtUtils::Constant generated .c/.inc files next to each
+# .xs, lib/Config*.pm, lib/{Errno,Fcntl,POSIX,Socket}.pm and DSTROOT/.
+#
+# TODO(5.34): once that build has been run for 5.34 and its output committed,
+# drop the condition below and keep the three lines inside it.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/5.34/perl/config.h")
+	versioner(perl "5.18;5.28;5.34" "5.18")
+
+	add_subdirectory(5.34)
+else()
+	message(STATUS "perl 5.34: vendored tree not built yet, building 5.18/5.28 only (see 5.34/extract.sh)")
+	versioner(perl "5.18;5.28" "5.18")
+endif()
 # we need to install a copy of `perl` for `a2p` (that's what Apple's Makefile does),
 # but i'm not sure how at the moment
 #
@@ -27,6 +47,7 @@ versioner(perl "5.18;5.28" "5.18")
 
 add_subdirectory(5.18)
 add_subdirectory(5.28)
+# add_subdirectory(5.34)  -- see the TODO above, it is added conditionally
 
 install(DIRECTORY "DSTROOT/" DESTINATION libexec/darling)
 
