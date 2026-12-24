@@ -49,7 +49,15 @@ add_subdirectory(5.18)
 add_subdirectory(5.28)
 # add_subdirectory(5.34)  -- see the TODO above, it is added conditionally
 
-install(DIRECTORY "DSTROOT/" DESTINATION libexec/darling)
+# Windows cannot check out file names with a colon, so DSTROOT has %3A in its place.
+install(DIRECTORY "DSTROOT/" DESTINATION libexec/darling REGEX "%3A" EXCLUDE)
+file(GLOB_RECURSE COLON_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/DSTROOT" "DSTROOT/*%3A*")
+foreach(COLON_FILE IN LISTS COLON_FILES)
+	get_filename_component(DIR "${COLON_FILE}" DIRECTORY)
+	get_filename_component(NAME "${COLON_FILE}" NAME)
+	string(REPLACE "%3A" ":" NAME "${NAME}")
+	install(FILES "DSTROOT/${COLON_FILE}" DESTINATION "libexec/darling/${DIR}" RENAME "${NAME}")
+endforeach()
 
 set(DUMMIES
 	c2ph
